@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Job Notification Tracker – Test Checklist</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #050816;
+        --bg-elevated: #0f172a;
+        --bg-subtle: #020617;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.12);
+        --accent-strong: #0ea5e9;
+        --danger: #f97373;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border-subtle: rgba(148, 163, 184, 0.3);
+        --radius-lg: 16px;
+        --radius-md: 10px;
+        --shadow-soft: 0 24px 80px rgba(15, 23, 42, 0.85);
+        --transition-fast: 150ms ease-out;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          "Inter", sans-serif;
+        background: radial-gradient(circle at top, #1e293b 0, #020617 40%, #020617 100%);
+        color: var(--text);
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 32px 16px;
+      }
+
+      .shell {
+        width: 100%;
+        max-width: 960px;
+        background: linear-gradient(145deg, #020617 0%, #020617 40%, #020617 100%);
+        border-radius: 28px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: var(--shadow-soft);
+        padding: 20px 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .shell::before {
+        content: "";
+        position: absolute;
+        inset: -120px;
+        background:
+          radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+          radial-gradient(circle at 100% 0%, rgba(129, 140, 248, 0.12), transparent 50%);
+        opacity: 0.7;
+        pointer-events: none;
+      }
+
+      .shell-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .window-chrome {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .window-dots {
+        display: inline-flex;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 30%, #fef9c3, #fb7185);
+        opacity: 0.85;
+      }
+
+      .dot:nth-child(2) {
+        background: radial-gradient(circle at 30% 30%, #dcfce7, #22c55e);
+      }
+
+      .dot:nth-child(3) {
+        background: radial-gradient(circle at 30% 30%, #fee2e2, #f97316);
+      }
+
+      .window-title {
+        flex: 1;
+        text-align: center;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 11px;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .chip-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+      }
+
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .title-block h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .title-sub {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .summary-block {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .summary-count {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--muted);
+      }
+
+      .summary-pill {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.9));
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .summary-pill span.value {
+        font-weight: 600;
+        color: #e0f2fe;
+      }
+
+      .summary-status {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .summary-status .warn-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--danger);
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18);
+      }
+
+      .summary-status .ok-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+      }
+
+      .summary-status strong {
+        font-weight: 500;
+      }
+
+      .surface {
+        border-radius: 20px;
+        border: 1px solid var(--border-subtle);
+        background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 45%),
+          radial-gradient(circle at bottom right, rgba(15, 23, 42, 0.95), #020617);
+        padding: 16px 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .surface-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      }
+
+      .surface-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--muted);
+      }
+
+      .surface-meta {
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pill-soft {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .nav-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .nav-group {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .nav-chip {
+        border: none;
+        outline: none;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background var(--transition-fast), color var(--transition-fast),
+          box-shadow var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .nav-chip.active {
+        background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
+        color: #e0f2fe;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.8);
+        transform: translateY(-0.5px);
+      }
+
+      .nav-chip span.badge {
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.5);
+      }
+
+      .nav-hint {
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .nav-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+      }
+
+      .nav-dot.filled {
+        background: rgba(148, 163, 184, 0.8);
+      }
+
+      .content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .checklist {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+      }
+
+      .item {
+        position: relative;
+        border-radius: var(--radius-md);
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        padding: 10px 10px 10px 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 56px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+          background var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .item:hover {
+        border-color: rgba(56, 189, 248, 0.75);
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .item.completed {
+        background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.98));
+        border-color: rgba(56, 189, 248, 0.9);
+      }
+
+      .checkbox-wrap {
+        position: absolute;
+        top: 50%;
+        left: 8px;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: radial-gradient(circle at 0 0, rgba(15, 23, 42, 0.9), #020617);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background var(--transition-fast), border-color var(--transition-fast),
+          box-shadow var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .item.completed .checkbox-wrap {
+        background: radial-gradient(circle at 0 0, #22c55e, #15803d);
+        border-color: rgba(34, 197, 94, 0.95);
+        box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.85), 0 0 18px rgba(34, 197, 94, 0.55);
+        transform: translateY(-50%) scale(1.02);
+      }
+
+      .checkbox-wrap svg {
+        width: 12px;
+        height: 12px;
+        opacity: 0;
+        transform: scale(0.5);
+        transform-origin: center;
+        transition: opacity var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .item.completed .checkbox-wrap svg {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .item-title {
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .item-caption {
+        font-size: 11px;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tooltip-pill {
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px dashed rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.85);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      .footer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .reset-btn {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        padding: 7px 12px;
+        font-size: 11px;
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: background var(--transition-fast), color var(--transition-fast),
+          border-color var(--transition-fast), transform var(--transition-fast),
+          box-shadow var(--transition-fast);
+      }
+
+      .reset-btn:hover {
+        background: rgba(248, 250, 252, 0.03);
+        color: #e5e7eb;
+        border-color: rgba(248, 250, 252, 0.5);
+        box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.85);
+        transform: translateY(-0.5px);
+      }
+
+      .reset-btn span.icon {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+      }
+
+      .helper-text {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .helper-text strong {
+        font-weight: 500;
+      }
+
+      .lock-card {
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.98));
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 4px;
+      }
+
+      .lock-main {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .lock-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 0, rgba(248, 250, 252, 0.16), rgba(15, 23, 42, 1));
+        border: 1px solid rgba(148, 163, 184, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.9);
+      }
+
+      .lock-copy-title {
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .lock-copy-sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .ship-pill {
+        font-size: 11px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.8);
+        background: rgba(15, 23, 42, 0.96);
+      }
+
+      .ship-pill.ready {
+        border-color: rgba(34, 197, 94, 0.9);
+        color: #bbf7d0;
+        background: radial-gradient(circle at 0 0, rgba(34, 197, 94, 0.32), rgba(15, 23, 42, 0.98));
+      }
+
+      .ship-body {
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      .ship-body strong {
+        font-weight: 600;
+      }
+
+      .ship-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.98);
+        border-radius: 999px;
+        padding: 4px 9px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        font-size: 11px;
+      }
+
+      .ship-badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #f97373;
+        box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.16);
+      }
+
+      .ship-badge-dot.ready {
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.2);
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 16px 10px;
+        }
+
+        .shell {
+          border-radius: 22px;
+          padding: 16px;
+        }
+
+        .title-block h1 {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell" id="app-shell">
+      <div class="shell-inner">
+        <div class="window-chrome">
+          <div class="window-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+          <div class="window-title">Job Notification Tracker &mdash; Quality Gate</div>
+          <div class="chip">
+            <span class="chip-dot"></span>
+            Test Checklist
+          </div>
+        </div>
+
+        <div class="header-row">
+          <div class="title-block">
+            <h1>Pre-Ship Test Checklist</h1>
+            <div class="title-sub">
+              Validate Job Notification Tracker end-to-end before shipping changes.
+            </div>
+          </div>
+          <div class="summary-block">
+            <div class="summary-count" id="summary-count-label">
+              Tests Passed: <span id="tests-passed-label">0</span> / 10
+            </div>
+            <div class="summary-pill">
+              Quality Gate
+              <span class="value" id="tests-passed-pill">0 / 10</span>
+            </div>
+            <div class="summary-status" id="summary-status">
+              <span class="warn-dot"></span>
+              <span><strong>Resolve all issues before shipping.</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-header">
+            <div class="surface-title">Test Coverage &amp; Ship Lock</div>
+            <div class="surface-meta">
+              <span class="pill-soft">Local only &middot; Key: <code>jobTrackerTestStatus</code></span>
+            </div>
+          </div>
+
+          <div class="nav-row">
+            <div class="nav-group" aria-label="Navigator">
+              <button
+                type="button"
+                class="nav-chip"
+                data-route="/jt/07-test"
+                id="nav-test"
+              >
+                Checklist
+                <span class="badge" id="badge-test">/jt/07-test</span>
+              </button>
+              <button
+                type="button"
+                class="nav-chip"
+                data-route="/jt/08-ship"
+                id="nav-ship"
+              >
+                Ship Gate
+                <span class="badge" id="badge-ship">/jt/08-ship</span>
+              </button>
+            </div>
+            <div class="nav-hint">
+              <span class="nav-dot filled"></span>
+              <span class="nav-dot"></span>
+              <span class="nav-dot"></span>
+            </div>
+          </div>
+
+          <div class="content" id="route-container"></div>
+
+          <div class="footer-row">
+            <button type="button" class="reset-btn" id="reset-btn">
+              <span class="icon">↺</span>
+              <span>Reset Test Status</span>
+            </button>
+            <div class="helper-text">
+              <strong>Note</strong>: Checklist state is stored in
+              <code>localStorage.jobTrackerTestStatus</code> and persists across refreshes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "jobTrackerTestStatus";
+
+        const CHECKLIST_ITEMS = [
+          "Preferences persist after refresh",
+          "Match score calculates correctly",
+          '"Show only matches" toggle works',
+          "Save job persists after refresh",
+          "Apply opens in new tab",
+          "Status update persists after refresh",
+          "Status filter works correctly",
+          "Digest generates top 10 by score",
+          "Digest persists for the day",
+          "No console errors on main pages",
+        ];
+
+        function safeReadState() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return Array(CHECKLIST_ITEMS.length).fill(false);
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return Array(CHECKLIST_ITEMS.length).fill(false);
+            return CHECKLIST_ITEMS.map((_, idx) => Boolean(parsed[idx]));
+          } catch {
+            return Array(CHECKLIST_ITEMS.length).fill(false);
+          }
+        }
+
+        function safeWriteState(state) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {
+            // fail silently – app should not crash
+          }
+        }
+
+        let checklistState = safeReadState();
+
+        const routeContainer = document.getElementById("route-container");
+        const testsPassedLabel = document.getElementById("tests-passed-label");
+        const testsPassedPill = document.getElementById("tests-passed-pill");
+        const summaryStatus = document.getElementById("summary-status");
+        const resetBtn = document.getElementById("reset-btn");
+
+        const navTest = document.getElementById("nav-test");
+        const navShip = document.getElementById("nav-ship");
+
+        function countChecked() {
+          return checklistState.filter(Boolean).length;
+        }
+
+        function updateSummary() {
+          const count = countChecked();
+          testsPassedLabel.textContent = String(count);
+          testsPassedPill.textContent = count + " / " + CHECKLIST_ITEMS.length;
+
+          if (count < CHECKLIST_ITEMS.length) {
+            summaryStatus.innerHTML =
+              '<span class="warn-dot"></span>' +
+              '<span><strong>Resolve all issues before shipping.</strong></span>';
+          } else {
+            summaryStatus.innerHTML =
+              '<span class="ok-dot"></span>' +
+              '<span><strong>All tests passed. Safe to ship.</strong></span>';
+          }
+        }
+
+        function renderChecklistRoute() {
+          const wrapper = document.createElement("div");
+          wrapper.className = "content-inner";
+
+          const list = document.createElement("div");
+          list.className = "checklist";
+
+          CHECKLIST_ITEMS.forEach((label, idx) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "item" + (checklistState[idx] ? " completed" : "");
+            item.setAttribute("data-index", String(idx));
+            item.setAttribute("aria-pressed", checklistState[idx] ? "true" : "false");
+
+            const checkboxWrap = document.createElement("div");
+            checkboxWrap.className = "checkbox-wrap";
+            checkboxWrap.innerHTML =
+              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="#f9fafb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = label;
+
+            const caption = document.createElement("div");
+            caption.className = "item-caption";
+            const tooltip = document.createElement("span");
+            tooltip.className = "tooltip-pill";
+            tooltip.textContent = "How to test";
+            const hint = document.createElement("span");
+            hint.textContent = "Click to toggle completion.";
+            caption.appendChild(tooltip);
+            caption.appendChild(hint);
+
+            item.appendChild(checkboxWrap);
+            item.appendChild(title);
+            item.appendChild(caption);
+
+            item.addEventListener("click", function () {
+              const index = Number(this.getAttribute("data-index") || "0");
+              checklistState[index] = !checklistState[index];
+              safeWriteState(checklistState);
+              if (checklistState[index]) {
+                this.classList.add("completed");
+                this.setAttribute("aria-pressed", "true");
+              } else {
+                this.classList.remove("completed");
+                this.setAttribute("aria-pressed", "false");
+              }
+              updateSummary();
+            });
+
+            list.appendChild(item);
+          });
+
+          wrapper.appendChild(list);
+          routeContainer.innerHTML = "";
+          routeContainer.appendChild(wrapper);
+        }
+
+        function renderShipRoute() {
+          const count = countChecked();
+          const allComplete = count === CHECKLIST_ITEMS.length;
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "content-inner";
+
+          const lockCard = document.createElement("div");
+          lockCard.className = "lock-card";
+
+          const main = document.createElement("div");
+          main.className = "lock-main";
+
+          const icon = document.createElement("div");
+          icon.className = "lock-icon";
+          icon.innerHTML =
+            '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+            '<path d="M7 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="#e5e7eb" stroke-width="1.4" stroke-linecap="round" />' +
+            '<rect x="5.5" y="10" width="13" height="9" rx="2" fill="none" stroke="#e5e7eb" stroke-width="1.4" />' +
+            '<circle cx="12" cy="14" r="1.2" fill="#e5e7eb" />' +
+            "</svg>";
+
+          const copy = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "lock-copy-title";
+          const sub = document.createElement("div");
+          sub.className = "lock-copy-sub";
+
+          if (!allComplete) {
+            title.textContent = "Ship is locked.";
+            sub.textContent = "Complete all tests before shipping.";
+          } else {
+            title.textContent = "Ship is unlocked.";
+            sub.textContent = "All 10 tests are green. Proceed to ship window.";
+          }
+
+          copy.appendChild(title);
+          copy.appendChild(sub);
+
+          main.appendChild(icon);
+          main.appendChild(copy);
+
+          const right = document.createElement("div");
+          right.className = "ship-pill" + (allComplete ? " ready" : "");
+          right.textContent = allComplete ? "Ready to ship" : "Blocked";
+
+          lockCard.appendChild(main);
+          lockCard.appendChild(right);
+
+          const body = document.createElement("div");
+          body.className = "ship-body";
+
+          const badge = document.createElement("div");
+          badge.className = "ship-badge";
+          const dot = document.createElement("div");
+          dot.className = "ship-badge-dot" + (allComplete ? " ready" : "");
+          const label = document.createElement("span");
+          label.textContent = "Tests Passed: " + count + " / " + CHECKLIST_ITEMS.length;
+          badge.appendChild(dot);
+          badge.appendChild(label);
+
+          if (!allComplete) {
+            body.innerHTML =
+              "<strong>Navigation is blocked</strong> until checklist reaches 10 / 10." +
+              " Return to <code>/jt/07-test</code>, fix issues, and re-check items.";
+          } else {
+            body.innerHTML =
+              "Checklist is fully green. Update release notes, cut your tag, and ship.";
+          }
+
+          wrapper.appendChild(lockCard);
+          wrapper.appendChild(badge);
+          wrapper.appendChild(body);
+
+          routeContainer.innerHTML = "";
+          routeContainer.appendChild(wrapper);
+        }
+
+        function setActiveNav(route) {
+          [navTest, navShip].forEach((btn) => {
+            if (!btn) return;
+            if (btn.getAttribute("data-route") === route) {
+              btn.classList.add("active");
+            } else {
+              btn.classList.remove("active");
+            }
+          });
+        }
+
+        function navigateTo(route, replace) {
+          const count = countChecked();
+          const allComplete = count === CHECKLIST_ITEMS.length;
+
+          if (route === "/jt/08-ship" && !allComplete) {
+            // Enforce ship lock: keep user on test page if attempting to access ship route
+            route = "/jt/07-test";
+          }
+
+          if (replace) {
+            window.history.replaceState({ route: route }, "", route);
+          } else {
+            window.history.pushState({ route: route }, "", route);
+          }
+
+          setActiveNav(route);
+
+          if (route === "/jt/08-ship") {
+            renderShipRoute();
+          } else {
+            renderChecklistRoute();
+          }
+        }
+
+        function initFromLocation() {
+          const path = window.location.pathname;
+          const count = countChecked();
+          const allComplete = count === CHECKLIST_ITEMS.length;
+
+          let initialRoute = "/jt/07-test";
+          if (path === "/jt/08-ship" && allComplete) {
+            initialRoute = "/jt/08-ship";
+          } else if (path === "/jt/08-ship" && !allComplete) {
+            initialRoute = "/jt/07-test";
+          } else if (path === "/jt/07-test") {
+            initialRoute = "/jt/07-test";
+          }
+
+          navigateTo(initialRoute, true);
+        }
+
+        window.addEventListener("popstate", function (event) {
+          const stateRoute = event.state && event.state.route;
+          const path = typeof stateRoute === "string" ? stateRoute : window.location.pathname;
+          const count = countChecked();
+          const allComplete = count === CHECKLIST_ITEMS.length;
+
+          if (path === "/jt/08-ship" && !allComplete) {
+            navigateTo("/jt/07-test", true);
+            return;
+          }
+
+          setActiveNav(path);
+          if (path === "/jt/08-ship") {
+            renderShipRoute();
+          } else {
+            renderChecklistRoute();
+          }
+        });
+
+        navTest.addEventListener("click", function () {
+          navigateTo("/jt/07-test", false);
+        });
+
+        navShip.addEventListener("click", function () {
+          navigateTo("/jt/08-ship", false);
+        });
+
+        resetBtn.addEventListener("click", function () {
+          checklistState = Array(CHECKLIST_ITEMS.length).fill(false);
+          safeWriteState(checklistState);
+          updateSummary();
+          renderChecklistRoute();
+          navigateTo("/jt/07-test", true);
+        });
+
+        updateSummary();
+        initFromLocation();
+      })();
+    </script>
+  </body>
+</html>
+
